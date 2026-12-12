@@ -25,9 +25,9 @@ let currentEffect = EFFECTS[NONE_EFFECT];
 let currentEffectClass = '';
 
 noUiSlider.create(sliderElement, {
-  range: { min: 0, max: 100 },
-  start: 100,
-  step: 1,
+  range: { min: EFFECTS[NONE_EFFECT].min, max: EFFECTS[NONE_EFFECT].max },
+  start: EFFECTS[NONE_EFFECT].max,
+  step: EFFECTS[NONE_EFFECT].step,
   connect: 'lower',
 });
 

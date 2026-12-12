@@ -1,4 +1,6 @@
 const PICTURES_COUNT = 10;
+const RANDOM_SORT_THRESHOLD = 0.5;
+const INACTIVE_FILTERS_CLASS = 'img-filters--inactive';
 const BUTTON_CLASS = 'img-filters__button';
 const ACTIVE_BUTTON_CLASS = 'img-filters__button--active';
 const Filter = {
@@ -12,7 +14,7 @@ let currentFilter = Filter.DEFAULT;
 let activeButtonElement = filterElement.querySelector(`.${ACTIVE_BUTTON_CLASS}`);
 let pictures = [];
 
-const sortRandomly = () => Math.random() - 0.5;
+const sortRandomly = () => Math.random() - RANDOM_SORT_THRESHOLD;
 
 const sortByComments = (pictureA, pictureB) =>
   pictureB.comments.length - pictureA.comments.length;
@@ -50,7 +52,7 @@ const setOnFilterClick = (callback) => {
 };
 
 export const initFilters = (loadedPictures, callback) => {
-  filterElement.classList.remove('img-filters--inactive');
+  filterElement.classList.remove(INACTIVE_FILTERS_CLASS);
   pictures = [...loadedPictures];
   setOnFilterClick(callback);
 };

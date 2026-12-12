@@ -37,31 +37,30 @@ const createComment = ({ avatar, name, message }) => {
 };
 
 const renderComments = () => {
-  commentsShown += COMMENTS_PER_PORTION;
+  const nextCommentsCount = Math.min(commentsShown + COMMENTS_PER_PORTION, comments.length);
 
-  if (commentsShown >= comments.length) {
+  if (nextCommentsCount >= comments.length) {
     commentsLoaderElement.classList.add('hidden');
-    commentsShown = comments.length;
   } else {
     commentsLoaderElement.classList.remove('hidden');
   }
 
   const fragment = document.createDocumentFragment();
-  for (let i = 0; i < commentsShown; i++) {
+  for (let i = commentsShown; i < nextCommentsCount; i++) {
     const commentElement = createComment(comments[i]);
     fragment.append(commentElement);
   }
 
-  socialCommentsElement.textContent = '';
   socialCommentsElement.append(fragment);
+  commentsShown = nextCommentsCount;
 
   socialCommentShownCountElement.textContent = commentsShown;
   socialCommentTotalCountElement.textContent = comments.length;
 };
 
-function onCommentsLoaderClick() {
+const onCommentsLoaderClick = () => {
   renderComments();
-}
+};
 
 function closeBigPicture(onKeydown) {
   bigPictureElement.classList.add('hidden');
@@ -93,6 +92,7 @@ export const openBigPicture = (data) => {
   socialCaptionElement.textContent = data.description;
   comments = data.comments;
   commentsShown = 0;
+  socialCommentsElement.textContent = '';
 
   renderComments();
 };

@@ -130,9 +130,9 @@ const setMessageHandlers = (messageElement, closeButtonElement) => {
     }
   }
 
-  function onMessageCloseClick() {
+  const onMessageCloseClick = () => {
     closeMessage(onMessageKeydown, onMessageOutsideClick);
-  }
+  };
 
   closeButtonElement.addEventListener('click', onMessageCloseClick);
   document.addEventListener('keydown', onMessageKeydown);
@@ -166,7 +166,7 @@ const openForm = () => {
 };
 
 const onFieldKeydown = (evt) => {
-  if (isEscapeKey(evt)) {
+  if (isEscapeKey(evt) && !currentMessageElement) {
     evt.stopPropagation();
   }
 };
@@ -186,8 +186,8 @@ const onUploadInputChange = () => {
 
   const fileUrl = URL.createObjectURL(file);
   photoPreviewElement.src = fileUrl;
-  effectsPreviewsElements.forEach((preview) => {
-    preview.style.backgroundImage = `url(${fileUrl})`;
+  effectsPreviewsElements.forEach((previewElement) => {
+    previewElement.style.backgroundImage = `url(${fileUrl})`;
   });
   openForm();
 };
