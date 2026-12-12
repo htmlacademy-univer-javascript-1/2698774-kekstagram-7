@@ -1,13 +1,16 @@
 import { isEscapeKey } from './util.js';
 
 const COMMENTS_PER_PORTION = 5;
+const AVATAR_SIZE = 35;
 
 const bigPictureElement = document.querySelector('.big-picture');
-const bigPictureImgElement = bigPictureElement.querySelector('.big-picture__img img');
+const bigPictureImageElement = bigPictureElement.querySelector('.big-picture__img img');
 const likesCountElement = bigPictureElement.querySelector('.likes-count');
 const socialCaptionElement = bigPictureElement.querySelector('.social__caption');
 const socialCommentsElement = bigPictureElement.querySelector('.social__comments');
 const socialCommentCountElement = bigPictureElement.querySelector('.social__comment-count');
+const socialCommentShownCountElement = socialCommentCountElement.querySelector('.social__comment-shown-count');
+const socialCommentTotalCountElement = socialCommentCountElement.querySelector('.social__comment-total-count');
 const commentsLoaderElement = bigPictureElement.querySelector('.comments-loader');
 const bigPictureCloseElement = bigPictureElement.querySelector('.big-picture__cancel');
 
@@ -22,8 +25,8 @@ const createComment = ({ avatar, name, message }) => {
   avatarElement.classList.add('social__picture');
   avatarElement.src = avatar;
   avatarElement.alt = name;
-  avatarElement.width = 35;
-  avatarElement.height = 35;
+  avatarElement.width = AVATAR_SIZE;
+  avatarElement.height = AVATAR_SIZE;
 
   const textElement = document.createElement('p');
   textElement.classList.add('social__text');
@@ -34,59 +37,62 @@ const createComment = ({ avatar, name, message }) => {
 };
 
 const renderComments = () => {
-  commentsShown += COMMENTS_PER_PORTION;
+  const nextCommentsCount = Math.min(commentsShown + COMMENTS_PER_PORTION, comments.length);
 
-  if (commentsShown >= comments.length) {
+  if (nextCommentsCount >= comments.length) {
     commentsLoaderElement.classList.add('hidden');
-    commentsShown = comments.length;
   } else {
     commentsLoaderElement.classList.remove('hidden');
   }
 
   const fragment = document.createDocumentFragment();
-  for (let i = 0; i < commentsShown; i++) {
+  for (let i = commentsShown; i < nextCommentsCount; i++) {
     const commentElement = createComment(comments[i]);
     fragment.append(commentElement);
   }
 
-  socialCommentsElement.innerHTML = '';
   socialCommentsElement.append(fragment);
+  commentsShown = nextCommentsCount;
 
-  socialCommentCountElement.innerHTML = `${commentsShown} из <span class="comments-count">${comments.length}</span> комментариев`;
+  socialCommentShownCountElement.textContent = commentsShown;
+  socialCommentTotalCountElement.textContent = comments.length;
 };
 
 const onCommentsLoaderClick = () => {
   renderComments();
 };
 
-const onDocumentKeydown = (evt) => {
-  if (isEscapeKey(evt)) {
-    evt.preventDefault();
-    closeBigPicture();
-  }
-};
-
-function closeBigPicture() {
+function closeBigPicture(onKeydown) {
   bigPictureElement.classList.add('hidden');
   document.body.classList.remove('modal-open');
-  document.removeEventListener('keydown', onDocumentKeydown);
+  document.removeEventListener('keydown', onKeydown);
+  bigPictureCloseElement.removeEventListener('click', onBigPictureCloseClick);
+  commentsLoaderElement.removeEventListener('click', onCommentsLoaderClick);
 }
 
-bigPictureCloseElement.addEventListener('click', () => {
-  closeBigPicture();
-});
+function onDocumentKeydown(evt) {
+  if (isEscapeKey(evt)) {
+    evt.preventDefault();
+    closeBigPicture(onDocumentKeydown);
+  }
+}
 
-commentsLoaderElement.addEventListener('click', onCommentsLoaderClick);
+function onBigPictureCloseClick() {
+  closeBigPicture(onDocumentKeydown);
+}
 
 export const openBigPicture = (data) => {
   bigPictureElement.classList.remove('hidden');
   document.body.classList.add('modal-open');
   document.addEventListener('keydown', onDocumentKeydown);
-  bigPictureImgElement.src = data.url;
+  bigPictureCloseElement.addEventListener('click', onBigPictureCloseClick);
+  commentsLoaderElement.addEventListener('click', onCommentsLoaderClick);
+  bigPictureImageElement.src = data.url;
   likesCountElement.textContent = data.likes;
   socialCaptionElement.textContent = data.description;
   comments = data.comments;
   commentsShown = 0;
+  socialCommentsElement.textContent = '';
 
   renderComments();
 };
